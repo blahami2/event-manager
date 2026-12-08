@@ -1,0 +1,12 @@
+# Settings for ai-builder. Read from the default branch only.
+
+# Run once in a fresh working copy, with network, before any work starts.
+setup:
+  - npm ci --include=dev
+
+# Run after every work session, without network. Nothing is pushed unless all of them pass.
+# Browser tests, secret scanning and the build are left to CI.
+verify:
+  - npx tsc --noEmit
+  - npm run lint
+  - npx vitest run --coverage
