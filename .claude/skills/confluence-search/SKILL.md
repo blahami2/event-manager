@@ -1,6 +1,6 @@
 ---
 name: confluence-search
-description: Search and retrieve information from Confluence. Use when the user needs to find documentation, runbooks, design docs, or any knowledge buried in Confluence pages. Systematically search, filter, navigate page trees, and extract relevant content.
+description: "Search and retrieve information from Confluence. Use when the user needs to find documentation, runbooks, design docs, or any knowledge buried in Confluence pages. Systematically search, filter, navigate page trees, and extract relevant content."
 ---
 
 # confluence-search
@@ -17,6 +17,8 @@ If the dbgAtlassian MCP server is available, use:
 - `confluence_update_page` — replace content of an existing page
 - `confluence_list_spaces` — list all accessible spaces
 - `confluence_add_attachment` — attach a file to a page
+- `confluence_list_attachments` — list the attachments of a page by `page_id`; returns id, title, size, mediaType, version, download URL
+- `confluence_download_attachment` — download one attachment by `page_id` and `attachment_id` into a local `destination_dir`; the file is saved to disk, its content is not returned inline
 
 ### Page Placement (Parent Page)
 
@@ -113,6 +115,26 @@ confluence_search_pages(cql='space = "OBSV" AND text ~ "alert"', max_results=25,
 confluence_search_pages(cql='space = "OBSV" AND text ~ "alert"', max_results=25, start=25)
 ```
 
+### 6. Retrieve Attachments
+
+Some answers live in an attached file rather than in the page text — a diagram, spreadsheet, PDF, log or export that the body only references. When the page text points to such a file, or clearly does not contain the answer itself, list the page's attachments, download the relevant one into a dedicated download directory, then read it locally:
+
+```
+# List attachments — each entry has id, title, size, mediaType, version, download
+confluence_list_attachments(page_id="116723892")
+# Returns: [{"id": "att12345", "title": "architecture.pdf", "size": 48213, "mediaType": "application/pdf", ...}]
+
+# Download one attachment into an existing directory given as an absolute path
+confluence_download_attachment(
+  page_id="116723892",
+  attachment_id="att12345",
+  destination_dir="/home/user/downloads/confluence"
+)
+# Returns: {"path": "/home/user/downloads/confluence/architecture.pdf", ...}
+```
+
+The file is saved to disk and nothing is returned inline — read the returned `path` with your own file tools. `destination_dir` must be an absolute path to an existing, writable directory (the server's `JIRA_MCP_ALLOWED_PATHS` policy applies to uploads only), and an existing file of the same name is not replaced unless `overwrite=True`. See "How downloads work" in the jira-confluence-mcp-server README for the full contract.
+
 ## CQL Quick Reference
 
 | Operator | Example | Notes |
@@ -135,4 +157,5 @@ confluence_search_pages(cql='space = "OBSV" AND text ~ "alert"', max_results=25,
 - **Use space scoping** — always scope to a space when you know it, to avoid noise from unrelated teams
 - **Watch for staleness** — always check `last_modified` date; Confluence is full of abandoned pages
 - **Summarize, don't dump** — extract the relevant section and present it concisely; don't paste entire pages
+- **Check attachments before downloading** — read `mediaType` and `size` from `confluence_list_attachments` first; prefer the page text when it already answers the question, and skip files you cannot read locally
 

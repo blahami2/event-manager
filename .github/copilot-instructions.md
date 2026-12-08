@@ -1,8 +1,3 @@
-# Copilot Instructions for this project
-
-## Description
-
-An event manager project                
 # event-manager
 
 An event manager project

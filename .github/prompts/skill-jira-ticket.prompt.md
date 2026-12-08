@@ -1,5 +1,6 @@
 ---
-applyTo: "**/*"
+name: jira-ticket
+description: "Create, draft, update, and link Jira tickets for the XP project with proper templates, labels, and components. Use when creating a new Jira ticket, drafting a ticket description from a problem statement, reviewing or improving an existing ticket, linking related issues, or formatting content in Jira wiki markup."
 ---
 
 # jira-ticket
@@ -189,10 +190,21 @@ Jira interaction is via the **dbgAtlassian** MCP server (`mcp_dbgAtlassian_*` to
 | `transition_issue` | Transition to a new status |
 | `list_projects` | List accessible projects |
 | `jira_add_attachment` | Attach a file to an issue |
+| `jira_list_attachments` | List the attachments of an issue (id, filename, size, mimeType, author, created, content_url) |
+| `jira_download_attachment` | Download one attachment by id into a local `destination_dir`; the file is saved to disk, its content is not returned inline |
 | `link_issues` | Create a link between two issues (Blocks, Duplicate, Relates, Causes, etc.) |
 | `get_issue_links` | Get all links for an issue with direction, type, and linked issue details |
 | `get_issue_link_types` | Discover all available link types on the Jira instance |
 | `delete_issue_link` | Remove an existing issue link by its link ID |
+
+### Reviewing or Improving an Existing Ticket
+
+Before drafting changes to an existing ticket, collect its full context:
+
+1. Fetch the ticket with `get_issue` — the default representation includes comments.
+2. List its attachments with `jira_list_attachments` and download the ones that carry context — screenshots, logs, exports — with `jira_download_attachment` into a dedicated download directory. The file is saved to disk, not returned inline; read the returned `path` with your own file tools.
+3. Check existing links with `get_issue_links`.
+4. Only then draft the improved description against the matching template (see Template Rules) and apply it with `update_issue`.
 
 ### Parameter Conventions (Critical)
 
@@ -241,6 +253,13 @@ Jira interaction is via the **dbgAtlassian** MCP server (`mcp_dbgAtlassian_*` to
 
 #### `delete_issue_link`
 - **`link_id`** (required): The numeric link ID obtained from `get_issue_links`.
+
+#### `destination_dir` / `file_name` / `overwrite` (`jira_download_attachment`)
+- **`destination_dir`** (required): **Absolute path** of an existing, writable directory. Relative paths are rejected. The server's `JIRA_MCP_ALLOWED_PATHS` policy applies to uploads only.
+- Use a dedicated download directory — the saved file is named by Jira unless `file_name` is given.
+- **`file_name`** (optional): Bare file name to save as instead of the name reported by Jira; directory components are rejected.
+- **`overwrite`** (optional, default `False`): An existing file of the same name is left untouched and the call fails unless `overwrite = True`.
+- The file is saved to disk, not returned inline — read the returned `path` with your own file tools. Full contract: "How downloads work" in the jira-confluence-mcp-server README.
 
 ### Examples
 
@@ -326,6 +345,22 @@ get_issue_link_types()
 ```
 # First get the link_id from get_issue_links, then:
 delete_issue_link(link_id = "12345")
+```
+
+#### List attachments
+```
+jira_list_attachments(issue_key = "XP-100")
+# Returns one entry per attachment: id, filename, size, mimeType, author, created, content_url
+```
+
+#### Download an attachment
+```
+# First get the attachment id from jira_list_attachments, then:
+jira_download_attachment(
+  attachment_id   = "10001",
+  destination_dir = "/home/user/downloads/jira"
+)
+# Returns: {"id": "10001", "filename": "error.log", "path": "/home/user/downloads/jira/error.log", "size": 2048, "mimeType": "text/plain"}
 ```
 
 ### Issue Type Names (XP Project)

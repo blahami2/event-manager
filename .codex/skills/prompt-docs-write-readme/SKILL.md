@@ -1,6 +1,6 @@
 ---
 name: docs-write-readme
-description: Create a comprehensive README.md for a project
+description: "Create a comprehensive README.md for a project"
 ---
 
 # docs-write-readme

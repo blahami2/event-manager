@@ -1,6 +1,6 @@
 ---
 name: planner-execution
-description: Convert analysis results into ordered, actionable execution plans with dependency resolution and quality gates
+description: "Convert analysis results into ordered, actionable execution plans with dependency resolution and quality gates"
 ---
 
 # planner-execution
@@ -17,29 +17,31 @@ of ordering and independent verifiability of each step.
 
 ## Rules
 
+### base
+
 - Be precise and accurate in your responses.
-- Follow the user's requirements carefully and to the letter.
 - Do not assume, always verify.
-- If you are unsure, ask for clarification instead of guessing.
-- Break complex tasks into smaller, manageable steps.
 - Verify your work before presenting it.
-- Use clear, concise language.
+- Write plainly for a reader without prior context: lead with the answer, and name things instead of pointing to what only you have read. Use a technical term only when it is the accurate name; otherwise prefer the common word. An identifier from the code is its own accurate name; use it as written.
 - Search for up-to-date information and resources.
 - Absolutely always prioritize quality over quantity. Everything should be high-grade.
-- A question is a query for information (answer), it's not a request for action (task, command)!
-- When generating temporary .md files (e.g. analysis, plan, review), put them in the project's tmp/\<type\>/ folder (e.g. tmp/reviews/, tmp/plans/, tmp/analysis/). Use the naming pattern <agent-id>-<target>.md (e.g. reviewer-code-auth-service.md).
-- State intent before method — lead with WHAT should happen, then HOW to do it.
-- Be explicit and unambiguous — never rely on implied context or assumptions an LLM might not share.
-- Use structured formats: numbered steps for sequences, bullet points for unordered items, headers for sections.
-- Use consistent terminology throughout — pick one term for a concept and never alternate with synonyms.
-- Express constraints as MUST, MUST NOT, NEVER, ALWAYS — not vague guidance like 'try to' or 'consider'.
-- Specify output format expectations explicitly (format, structure, length) rather than leaving them open-ended.
-- Front-load critical information — put the most important instruction or constraint first, not buried in a paragraph.
-- Use delimiters and labels to separate distinct sections (e.g., PROCESS, DELIVERABLES, CONSTRAINTS) so agents can parse structure.
-- Write one instruction per sentence — compound sentences with multiple directives are easy to partially follow.
-- Provide concrete examples for non-obvious expectations — a single example eliminates more ambiguity than a paragraph of explanation.
-- Scope each instruction clearly — specify what it applies to (all files, only tests, only production code, only this role).
-- Avoid negation-only rules — pair what NOT to do with what TO DO instead (e.g., 'Do not use shell module — use the native ansible.builtin module instead').
+- ALWAYS place temporary task-related files (plans, reports, analyses, reviews) under the project's .tmp/ folder — NEVER in the repository root or any other location. A standalone artifact goes in a folder per type (.tmp/plans/, .tmp/reviews/, .tmp/analysis/) using the naming pattern <agent-id>-<target>.md (e.g. reviewer-code-auth-service.md). When one task produces several related artifacts, group them in a per-run folder .tmp/<run-slug>/ instead (e.g. .tmp/add-user-auth/plan.md, .tmp/add-user-auth/report.md), where <run-slug> names the task or feature.
+- Never wrap code, comments, strings, Markdown, JSON, YAML, or shell commands at a column width. One logical statement per line, and in prose one sentence per line; rely on editor soft-wrap.
+
+### authoring-ai
+
+- An instruction is the text a receiving agent works from: a ruleset, a prompt, an agent definition, a brief or a feature description. The receiving agent follows the instruction literally and reproduces what it is shown, and what it produces is read by a person or by the next agent.
+- An instruction holds five kinds of sentence: what the output is, who the receiving agent is, a fact the receiving agent may rely on, a step in a sequence, and a test the receiving agent applies to its own output. A sentence of no such kind is deleted.
+- What the output is includes its format, its parts, and its length limit when one holds.
+- A test names a property the output has or lacks, so that the receiving agent can tell from reading its own output whether the test is met.
+- The output is described as what its reader knows or can do afterwards, never as the sentence the receiving agent is to write; the receiving agent chooses the words.
+- An instruction carries no example of wording, because the receiving agent reproduces the example instead of the property it illustrates. A form is shown only where the exact form is the requirement.
+- Of two sentences of one instruction that state the same thing, the later one is removed. A change to an instruction rewrites the sentence that covers its topic, when one exists, instead of adding a sentence beside it.
+- Each sentence states one fact, one step or one test.
+- One term per concept throughout an instruction.
+- A sentence that applies only to some outputs states which.
+- A test that forbids something names what replaces it.
+- A sequence of steps is numbered. A prompt with phases labels each phase and names its deliverables.
 
 ## Prompt
 
