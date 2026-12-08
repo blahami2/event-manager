@@ -1,6 +1,6 @@
 ---
 name: qa-write-tests
-description: Generate comprehensive unit tests for given code
+description: "Generate comprehensive unit tests for given code"
 ---
 
 # qa-write-tests

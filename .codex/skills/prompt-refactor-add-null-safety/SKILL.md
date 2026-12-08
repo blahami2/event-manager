@@ -1,6 +1,6 @@
 ---
 name: refactor-add-null-safety
-description: Add null safety checks to code that may have null pointer issues
+description: "Add null safety checks to code that may have null pointer issues"
 ---
 
 # refactor-add-null-safety

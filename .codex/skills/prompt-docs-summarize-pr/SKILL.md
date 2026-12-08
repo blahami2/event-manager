@@ -1,6 +1,6 @@
 ---
 name: docs-summarize-pr
-description: Generate a concise summary of a pull request
+description: "Generate a concise summary of a pull request"
 ---
 
 # docs-summarize-pr

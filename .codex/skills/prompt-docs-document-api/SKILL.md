@@ -1,6 +1,6 @@
 ---
 name: docs-document-api
-description: Generate comprehensive API documentation
+description: "Generate comprehensive API documentation"
 ---
 
 # docs-document-api
